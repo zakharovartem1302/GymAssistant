@@ -31,3 +31,24 @@
 - `com/gymassistant/web/ApiHandler.java` — REST API, авторизация, проверка прав администратора и раздача статики.
 - `com/gymassistant/util/JsonUtil.java` — сериализация и парсинг JSON без сторонних библиотек.
 - `web/` — фронтенд (`index.html`, `css/style.css`, `js/i18n.js`, `js/app.js`).
+@media (max-width: 768px) {
+    .topbar-inner { flex-wrap: wrap !important; gap: 8px !important; }
+    .topbar-right { display: contents !important; }
+    .theme-btn { margin-left: auto !important; }
+    .user-pill {
+        flex-basis: 100% !important;
+        width: 100% !important;
+        justify-content: space-between !important;
+        padding: 6px 8px 6px 12px !important;
+        border-radius: 12px !important;
+    }
+    #header-user-name {
+        flex: 1 !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+    }
+    #btn-logout { flex-shrink: 0 !important; }
+}
