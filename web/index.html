@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#6B1D2F">
+    <title>GymAssistant — AI Fitness &amp; Nutrition</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+    <div class="topbar-inner">
+        <div class="brand" id="brand-logo">
+            <div class="brand-mark">GA</div>
+            <div>
+                <div class="brand-title">GymAssistant</div>
+                <div class="brand-sub" data-i18n="brandSub">ИИ-тренер и питание</div>
+            </div>
+        </div>
+
+        <nav class="nav-links hidden" id="main-nav">
+            <button class="nav-btn active" data-view="dashboard" data-i18n="navDashboard">Главная</button>
+            <button class="nav-btn" data-view="workouts" data-i18n="navWorkouts">Тренировки</button>
+            <button class="nav-btn" data-view="nutrition" data-i18n="navNutrition">Питание</button>
+            <button class="nav-btn" data-view="progress" data-i18n="navProgress">Прогресс</button>
+            <button class="nav-btn admin-nav hidden" id="nav-admin-btn" data-view="admin" data-i18n="navAdmin">Админ-панель</button>
+        </nav>
+
+        <div class="topbar-right">
+            <button class="theme-btn" id="btn-theme-toggle" type="button" title="Тема: светлая / тёмная" aria-label="Toggle theme">🌙</button>
+            <div class="lang-switch" role="group" aria-label="Language">
+                <button class="lang-btn active" data-lang="ru">RU</button>
+                <button class="lang-btn" data-lang="kk">ҚАЗ</button>
+                <button class="lang-btn" data-lang="en">EN</button>
+            </div>
+            <div class="user-pill hidden" id="user-pill">
+                <span id="header-user-name">User</span>
+                <span class="role-badge user-role" id="header-user-role">USER</span>
+                <button class="btn btn-outline btn-sm" id="btn-logout" data-i18n="logout">Выйти</button>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+
+    <!-- ==================== AUTH VIEW ==================== -->
+    <section id="view-auth">
+        <div id="guest-banner-slot"></div>
+
+        <div class="auth-hero">
+            <div class="hero-panel">
+                <span class="promo-badge" data-i18n="heroTag">Персональный ИИ-помощник</span>
+                <h1 data-i18n="heroTitle">Умные тренировки, подсчёт калорий и прогресс в одном месте</h1>
+                <p data-i18n="heroDesc">Ведите заметки по своей программе тренировок, записывайте, что съели за день — встроенный ИИ рассчитает КБЖУ и даст персональные рекомендации под вашу цель.</p>
+                <ul class="feature-list">
+                    <li>✦ <span data-i18n="heroFeat1">Анализ программы тренировок и план на следующий раз</span></li>
+                    <li>✦ <span data-i18n="heroFeat2">Умный подсчёт калорий и БЖУ из свободного текста</span></li>
+                    <li>✦ <span data-i18n="heroFeat3">График прогресса веса и история активности</span></li>
+                    <li>✦ <span data-i18n="heroFeat4">Админ-управление правилами ИИ, статьями и баннерами</span></li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <div class="auth-tabs">
+                    <button class="auth-tab active" id="tab-login-btn" data-i18n="tabLogin">Вход</button>
+                    <button class="auth-tab" id="tab-register-btn" data-i18n="tabRegister">Регистрация</button>
+                </div>
+
+                <!-- Login form -->
+                <form id="form-login">
+                    <div class="form-group">
+                        <label data-i18n="username">Логин</label>
+                        <input type="text" id="login-username" required placeholder="username">
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="password">Пароль</label>
+                        <div class="password-wrap">
+                            <input type="password" id="login-password" required placeholder="••••••">
+                            <button type="button" class="eye-btn" data-toggle-pass="login-password" aria-label="Show password">
+                                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width:100%" data-i18n="btnLogin">Войти в GymAssistant</button>
+                </form>
+
+                <!-- Register form -->
+                <form id="form-register" class="hidden">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label data-i18n="fullName">Ваше имя</label>
+                            <input type="text" id="reg-fullname" required placeholder="Артём">
+                        </div>
+                        <div class="form-group">
+                            <label data-i18n="username">Логин</label>
+                            <input type="text" id="reg-username" required placeholder="artem26">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label data-i18n="password">Пароль</label>
+                            <div class="password-wrap">
+                                <input type="password" id="reg-password" required minlength="4" placeholder="••••••">
+                                <button type="button" class="eye-btn" data-toggle-pass="reg-password" aria-label="Show password">
+                                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label data-i18n="goal">Ваша цель</label>
+                            <select id="reg-goal">
+                                <option value="RECOMP" selected data-i18n="goalRecomp">Сбросить жир и набрать мышцы</option>
+                                <option value="BULK" data-i18n="goalBulk">Набрать мышцы</option>
+                                <option value="CUT" data-i18n="goalCut">Похудеть</option>
+                                <option value="MAINTAIN" data-i18n="goalMaintain">Держаться в норме</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row-3">
+                        <div class="form-group">
+                            <label data-i18n="gender">Пол</label>
+                            <select id="reg-gender">
+                                <option value="MALE" data-i18n="male">Мужской</option>
+                                <option value="FEMALE" data-i18n="female">Женский</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label data-i18n="age">Возраст</label>
+                            <input type="number" id="reg-age" value="19" min="12" max="90" required>
+                        </div>
+                        <div class="form-group">
+                            <label data-i18n="height">Рост (см)</label>
+                            <input type="number" id="reg-height" value="180" min="120" max="230" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label data-i18n="weight">Вес (кг)</label>
+                            <input type="number" step="0.1" id="reg-weight" value="75" min="35" max="220" required>
+                        </div>
+                        <div class="form-group">
+                            <label data-i18n="workoutsPerWeek">Тренировок в неделю</label>
+                            <select id="reg-workouts-per-week">
+                                <option value="0" data-i18n="wpw0">Без тренировок (0)</option>
+                                <option value="1" data-i18n="wpw1">1 раз в неделю</option>
+                                <option value="2" data-i18n="wpw2">2 раза в неделю</option>
+                                <option value="3" selected data-i18n="wpw3">3 раза в неделю</option>
+                                <option value="4" data-i18n="wpw4">4 раза в неделю</option>
+                                <option value="5" data-i18n="wpw5">5 раз в неделю</option>
+                                <option value="6" data-i18n="wpw6">6–7 раз в неделю</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="activity">Дневная активность</label>
+                        <select id="reg-activity">
+                            <option value="SEDENTARY" data-i18n="actSedentary">Сидячая работа / учёба</option>
+                            <option value="LIGHT" data-i18n="actLight">Лёгкая (немного прогулок)</option>
+                            <option value="MODERATE" selected data-i18n="actModerate">Часто хожу пешком (8–10 тыс. шагов)</option>
+                            <option value="ACTIVE" data-i18n="actActive">Весь день на ногах (12+ тыс. шагов)</option>
+                            <option value="VERY_ACTIVE" data-i18n="actVeryActive">Физическая работа / спорт</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width:100%" data-i18n="btnRegister">Создать аккаунт</button>
+                </form>
+            </div>
+        </div>
+
+        <div style="margin-top:34px;">
+            <div class="card-header">
+                <h2 class="card-title" data-i18n="articlesTitle">Статьи и рекомендации</h2>
+            </div>
+            <div class="grid-3" id="guest-articles-grid"></div>
+        </div>
+    </section>
+
+    <!-- ==================== DASHBOARD VIEW ==================== -->
+    <section id="view-dashboard" class="hidden">
+        <div id="dash-banner-slot"></div>
+
+        <div class="card-header" style="margin-bottom:20px;">
+            <div>
+                <h1 style="font-size:26px;color:var(--bordo-dark);">
+                    <span data-i18n="dashGreeting">Добро пожаловать,</span> <span id="dash-username"></span>
+                </h1>
+                <div class="card-subtitle">
+                    <span data-i18n="dashGoalLabel">Текущая цель</span>: <strong id="dash-goal-text" style="color:var(--bordo);"></strong>
+                </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-primary btn-sm" onclick="window.goView('workouts')" data-i18n="btnAddWorkout">Записать тренировку</button>
+                <button class="btn btn-outline btn-sm" onclick="window.goView('nutrition')" data-i18n="btnAddMeal">Записать еду</button>
+                <button class="btn btn-outline btn-sm" onclick="window.goView('progress')" data-i18n="btnAddWeight">Отметить вес</button>
+            </div>
+        </div>
+
+        <div class="grid-4" style="margin-bottom:22px;">
+            <div class="stat-card">
+                <div class="stat-label" data-i18n="statCaloriesToday">Калории сегодня</div>
+                <div class="stat-value" id="stat-dash-kcal">0</div>
+                <div class="stat-foot" id="stat-dash-kcal-norm">/ 2400 kcal</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label" data-i18n="statProteinToday">Белки сегодня</div>
+                <div class="stat-value" id="stat-dash-prot">0 g</div>
+                <div class="stat-foot" id="stat-dash-prot-norm">/ 140 g</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label" data-i18n="statWorkouts">Тренировок в дневнике</div>
+                <div class="stat-value" id="stat-dash-workouts">0</div>
+                <div class="stat-foot" id="stat-dash-bju">БЖУ: 28% / 26% / 46%</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label" data-i18n="statWeight">Текущий вес</div>
+                <div class="stat-value" id="stat-dash-weight">70 kg</div>
+                <div class="stat-foot" id="stat-dash-water">2.3 L</div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-bottom:24px;">
+            <div class="ai-box-title">✦ <span data-i18n="aiCoachTitle">Совет ИИ-тренера на сегодня</span></div>
+            <div class="ai-box" id="dash-ai-tip">...</div>
+        </div>
+
+        <div>
+            <div class="card-header">
+                <h2 class="card-title" data-i18n="articlesTitle">Статьи и рекомендации</h2>
+            </div>
+            <div class="grid-3" id="dash-articles-grid"></div>
+        </div>
+    </section>
+
+    <!-- ==================== WORKOUTS VIEW ==================== -->
+    <section id="view-workouts" class="hidden">
+        <div class="grid-sidebar">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title" data-i18n="workoutFormTitle">Заметка о тренировке</h2>
+                        <div class="card-subtitle" data-i18n="workoutFormSub">Запишите программу как в заметках — ИИ разберёт её и подскажет упражнения на следующий раз</div>
+                    </div>
+                </div>
+                <form id="form-workout">
+                    <input type="hidden" id="workout-edit-id" value="0">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label data-i18n="workoutDate">Дата</label>
+                            <input type="date" id="workout-date" required>
+                        </div>
+                        <div class="form-group">
+                            <label data-i18n="workoutDuration">Длительность (мин)</label>
+                            <input type="number" id="workout-duration" value="60" min="5" max="300">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label data-i18n="workoutTitle">Название дня / тренировки</label>
+                            <input type="text" id="workout-title" required data-i18n-ph="workoutTitlePh" placeholder="Например: Грудь и трицепс">
+                        </div>
+                        <div class="form-group">
+                            <label data-i18n="workoutFeeling">Самочувствие</label>
+                            <select id="workout-feeling">
+                                <option value="GREAT" data-i18n="feelGreat">Отличное</option>
+                                <option value="GOOD" selected data-i18n="feelGood">Хорошее</option>
+                                <option value="TIRED" data-i18n="feelTired">Усталость</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="workoutNotes">Ваша программа и упражнения</label>
+                        <textarea id="workout-notes" required style="min-height:150px;" data-i18n-ph="workoutNotesPh" placeholder="Жим лёжа 4x8 65кг..."></textarea>
+                    </div>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                        <button type="submit" class="btn btn-primary" data-i18n="btnSaveAnalyze">Сохранить и получить совет ИИ</button>
+                        <button type="button" class="btn btn-outline" id="btn-workout-preview" data-i18n="btnPreviewAi">Проверить через ИИ</button>
+                        <button type="button" class="btn btn-outline hidden" id="btn-workout-cancel" data-i18n="cancelEdit">Отмена</button>
+                    </div>
+                </form>
+
+                <div id="workout-preview-box" class="ai-preview-panel hidden">
+                    <div class="ai-box-title">✦ <span data-i18n="aiFeedbackLabel">Разбор и план от ИИ-тренера</span></div>
+                    <div id="workout-preview-text" style="white-space:pre-line;font-size:14px;line-height:1.65;"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title" data-i18n="workoutHistory">История тренировок</h2>
+                </div>
+                <div id="workouts-list"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== NUTRITION VIEW ==================== -->
+    <section id="view-nutrition" class="hidden">
+        <div class="grid-sidebar" style="margin-bottom:22px;">
+            <!-- Left: Profile & Targets -->
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title" data-i18n="profileCalcTitle">Ваши параметры и дневная норма</h2>
+                        <div class="card-subtitle" data-i18n="profileCalcSub">ИИ рассчитывает норму по формуле Миффлина–Сан Жеора с учётом цели</div>
+                    </div>
+                </div>
+                <form id="form-profile">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label data-i18n="fullName">Ваше имя</label>
+                            <input type="text" id="prof-fullname" required>
+                        </div>
+                        <div class="form-group">
+                            <label data-i18n="goal">Ваша цель</label>
+                            <select id="prof-goal">
+                                <option value="RECOMP" data-i18n="goalRecomp">Сбросить жир и набрать мышцы</option>
+                                <option value="BULK" data-i18n="goalBulk">Набрать мышцы</option>
+                                <option value="CUT" data-i18n="goalCut">Похудеть</option>
+                                <option value="MAINTAIN" data-i18n="goalMaintain">Держаться в норме</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row-3">
+                        <div class="form-group">
+                            <label data-i18n="gender">Пол</label>
+                            <select id="prof-gender">
+                                <option value="MALE" data-i18n="male">Мужской</option>
+                                <option value="FEMALE" data-i18n="female">Женский</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label data-i18n="age">Возраст</label>
+                            <input type="number" id="prof-age" min="12" max="90" required>
+                        </div>
+                        <div class="form-group">
+                            <label data-i18n="height">Рост (см)</label>
+                            <input type="number" id="prof-height" min="110" max="230" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label data-i18n="weight">Вес (кг)</label>
+                            <input type="number" step="0.1" id="prof-weight" min="30" max="240" required>
+                        </div>
+                        <div class="form-group">
+                            <label data-i18n="workoutsPerWeek">Тренировок в неделю</label>
+                            <select id="prof-workouts-per-week">
+                                <option value="0" data-i18n="wpw0">Без тренировок (0)</option>
+                                <option value="1" data-i18n="wpw1">1 раз в неделю</option>
+                                <option value="2" data-i18n="wpw2">2 раза в неделю</option>
+                                <option value="3" data-i18n="wpw3">3 раза в неделю</option>
+                                <option value="4" data-i18n="wpw4">4 раза в неделю</option>
+                                <option value="5" data-i18n="wpw5">5 раз в неделю</option>
+                                <option value="6" data-i18n="wpw6">6–7 раз в неделю</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="activity">Дневная активность</label>
+                        <select id="prof-activity">
+                            <option value="SEDENTARY" data-i18n="actSedentary">Сидячая работа / учёба</option>
+                            <option value="LIGHT" data-i18n="actLight">Лёгкая (немного прогулок)</option>
+                            <option value="MODERATE" data-i18n="actModerate">Часто хожу пешком (8–10 тыс. шагов)</option>
+                            <option value="ACTIVE" data-i18n="actActive">Весь день на ногах (12+ тыс. шагов)</option>
+                            <option value="VERY_ACTIVE" data-i18n="actVeryActive">Физическая работа / спорт</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary" data-i18n="btnSaveParams">Пересчитать и сохранить</button>
+                </form>
+
+                <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border);">
+                    <div class="macro-row">
+                        <div class="macro-head">
+                            <span data-i18n="normCalories">Калории</span>
+                            <span id="bar-kcal-label">0 / 2400 kcal</span>
+                        </div>
+                        <div class="progress-track"><div class="progress-fill" id="bar-kcal-fill" style="width:0%"></div></div>
+                    </div>
+                    <div class="macro-row">
+                        <div class="macro-head">
+                            <span data-i18n="normProtein">Белки</span>
+                            <span id="bar-prot-label">0 / 140 g</span>
+                        </div>
+                        <div class="progress-track"><div class="progress-fill" id="bar-prot-fill" style="width:0%"></div></div>
+                    </div>
+                    <div class="macro-row">
+                        <div class="macro-head">
+                            <span data-i18n="normFat">Жиры</span>
+                            <span id="bar-fat-label">0 / 70 g</span>
+                        </div>
+                        <div class="progress-track"><div class="progress-fill" id="bar-fat-fill" style="width:0%"></div></div>
+                    </div>
+                    <div class="macro-row">
+                        <div class="macro-head">
+                            <span data-i18n="normCarbs">Углеводы</span>
+                            <span id="bar-carbs-label">0 / 260 g</span>
+                        </div>
+                        <div class="progress-track"><div class="progress-fill" id="bar-carbs-fill" style="width:0%"></div></div>
+                    </div>
+                    <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--text-muted);margin-top:8px;">
+                        <span><strong data-i18n="normWater">Вода</strong>: <span id="lbl-water">3.1 L</span></span>
+                        <span><strong data-i18n="normBju">БЖУ (Б/Ж/У)</strong>: <span id="lbl-bju">28% / 26% / 46%</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Meal AI Input & Daily Log -->
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title" data-i18n="mealLogTitle">Что вы сегодня поели?</h2>
+                        <div class="card-subtitle" data-i18n="mealLogSub">Пишите свободным текстом — ИИ сам знает продукты и посчитает КБЖУ</div>
+                    </div>
+                    <input type="date" id="meal-date" style="width:auto;">
+                </div>
+
+                <form id="form-meal">
+                    <div class="form-group">
+                        <label data-i18n="mealType">Приём пищи</label>
+                        <select id="meal-type">
+                            <option value="BREAKFAST" data-i18n="mealBreakfast">Завтрак</option>
+                            <option value="LUNCH" selected data-i18n="mealLunch">Обед</option>
+                            <option value="DINNER" data-i18n="mealDinner">Ужин</option>
+                            <option value="SNACK" data-i18n="mealSnack">Перекус</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="mealText">Опишите еду и примерный вес</label>
+                        <textarea id="meal-description" style="min-height:80px;" required data-i18n-ph="mealTextPh" placeholder="Куриная грудка 200г, гречка 150г, салат..."></textarea>
+                    </div>
+                    <div class="quick-chips">
+                        <span style="font-size:12px;color:var(--text-muted);align-self:center;" data-i18n="quickExamples">Быстрые примеры:</span>
+                        <button type="button" class="chip" onclick="window.fillMealExample('Овсянка 80г, 2 яйца, банан')">Овсянка + яйца</button>
+                        <button type="button" class="chip" onclick="window.fillMealExample('Куриная грудка 200г, гречка 180г, салат 150г')">Грудка + гречка</button>
+                        <button type="button" class="chip" onclick="window.fillMealExample('Творог 200г, яблоко, орехи 20г')">Творог + яблоко</button>
+                        <button type="button" class="chip" onclick="window.fillMealExample('Бешбармак 300г, кумыс 250мл')">Бешбармак + кумыс</button>
+                    </div>
+                    <button type="submit" class="btn btn-primary" data-i18n="btnAnalyzeMeal">Посчитать через ИИ и добавить</button>
+                </form>
+
+                <div style="margin-top:22px;padding-top:16px;border-top:1px solid var(--border);">
+                    <h3 class="card-title" style="font-size:16px;margin-bottom:12px;" data-i18n="mealsTodayTitle">Дневник питания за день</h3>
+                    <div id="meals-list"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== PROGRESS VIEW ==================== -->
+    <section id="view-progress" class="hidden">
+        <div class="grid-sidebar" style="margin-bottom:22px;">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title" data-i18n="progressTitle">График изменения веса</h2>
+                        <div class="card-subtitle" data-i18n="progressSub">Отслеживайте динамику веса и калорий по дням</div>
+                    </div>
+                </div>
+                <div class="chart-wrap" id="weight-chart-container"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title" data-i18n="logWeightTitle">Добавить замер веса</h2>
+                </div>
+                <form id="form-weight">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label data-i18n="workoutDate">Дата</label>
+                            <input type="date" id="weight-date" required>
+                        </div>
+                        <div class="form-group">
+                            <label data-i18n="weight">Вес (кг)</label>
+                            <input type="number" step="0.1" id="weight-value" min="30" max="240" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="weightNote">Комментарий</label>
+                        <input type="text" id="weight-note" data-i18n-ph="weightNotePh" placeholder="Утром натощак">
+                    </div>
+                    <button type="submit" class="btn btn-primary" data-i18n="btnSaveWeight">Сохранить замер</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title" data-i18n="caloriesChartTitle">Динамика калорий за последние дни</h2>
+                </div>
+                <div class="chart-wrap" id="calories-chart-container"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title" data-i18n="weightHistoryTitle">История замеров</h2>
+                </div>
+                <div id="weight-history-list"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== ADMIN VIEW (ADMIN ONLY) ==================== -->
+    <section id="view-admin" class="hidden">
+        <div class="card-header" style="margin-bottom:14px;">
+            <div>
+                <h1 style="font-size:26px;color:var(--bordo-dark);" data-i18n="adminTitle">Панель администратора</h1>
+                <div class="card-subtitle" data-i18n="adminSub">Управление правилами ИИ, контентом, нативными баннерами и статистикой</div>
+            </div>
+        </div>
+
+        <div class="subtabs">
+            <button class="subtab active" data-admin-tab="stats" data-i18n="adminTabStats">Статистика и сервер</button>
+            <button class="subtab" data-admin-tab="ai" data-i18n="adminTabAi">Промпты и правила ИИ</button>
+            <button class="subtab" data-admin-tab="content" data-i18n="adminTabContent">Баннер и статьи</button>
+            <button class="subtab" data-admin-tab="users" data-i18n="adminTabUsers">Пользователи</button>
+        </div>
+
+        <!-- Admin Tab 1: Stats & Telemetry -->
+        <div id="admin-tab-stats">
+            <div class="grid-4" style="margin-bottom:20px;">
+                <div class="stat-card">
+                    <div class="stat-label" data-i18n="statTotalUsers">Всего аккаунтов</div>
+                    <div class="stat-value" id="adm-total-users">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label" data-i18n="statActiveSessions">Активных сессий</div>
+                    <div class="stat-value" id="adm-active-sessions">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label" data-i18n="statTotalWorkouts">Всего тренировок</div>
+                    <div class="stat-value" id="adm-total-workouts">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label" data-i18n="statTotalMeals">Записей питания</div>
+                    <div class="stat-value" id="adm-total-meals">0</div>
+                </div>
+            </div>
+
+            <div class="grid-2" style="margin-bottom:20px;">
+                <div class="card">
+                    <h3 class="card-title" style="margin-bottom:12px;" data-i18n="serverHealth">Состояние системы и БД</h3>
+                    <div id="adm-system-health" style="display:grid;gap:8px;font-size:14px;"></div>
+                </div>
+                <div class="card">
+                    <h3 class="card-title" style="margin-bottom:12px;" data-i18n="goalsDist">Цели пользователей</h3>
+                    <div id="adm-goals-dist"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title" style="margin-bottom:12px;" data-i18n="auditLogs">Журнал событий сайта</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Time</th><th>Actor</th><th>Action</th><th>Details</th></tr>
+                        </thead>
+                        <tbody id="adm-logs-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Tab 2: AI Prompts & Safety Rules -->
+        <div id="admin-tab-ai" class="hidden">
+            <div class="card" style="margin-bottom:20px;">
+                <h3 class="card-title" data-i18n="sysPromptTitle">Системный промпт ИИ-помощника</h3>
+                <p class="card-subtitle" style="margin-bottom:12px;" data-i18n="sysPromptDesc">Определяет общий стиль и принципы работы ИИ</p>
+                <form id="form-admin-prompt">
+                    <div class="form-group">
+                        <textarea id="adm-system-prompt" style="min-height:90px;"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" data-i18n="btnSavePrompt">Сохранить системный промпт</button>
+                </form>
+            </div>
+
+            <div class="grid-sidebar">
+                <div class="card">
+                    <h3 class="card-title" data-i18n="aiRuleFormTitle">Добавить правило / запрет ИИ</h3>
+                    <p class="card-subtitle" style="margin-bottom:14px;" data-i18n="aiRuleFormDesc">Например: запретить вредное упражнение или диету</p>
+                    <form id="form-admin-rule">
+                        <input type="hidden" id="rule-edit-id" value="0">
+                        <div class="form-group">
+                            <label data-i18n="ruleTitle">Название правила</label>
+                            <input type="text" id="rule-title" required placeholder="Запрет на экстремальный дефицит">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label data-i18n="ruleType">Тип правила</label>
+                                <select id="rule-type">
+                                    <option value="BAN" data-i18n="ruleTypeBan">Запрет / Предупреждение (BAN)</option>
+                                    <option value="GUIDELINE" data-i18n="ruleTypeGuide">Обязательный совет (GUIDELINE)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="ruleGoal">Для какой цели</label>
+                                <select id="rule-goal">
+                                    <option value="ALL" data-i18n="goalAll">Для всех целей</option>
+                                    <option value="RECOMP" data-i18n="goalRecomp">Сбросить жир и набрать мышцы</option>
+                                    <option value="BULK" data-i18n="goalBulk">Набрать мышцы</option>
+                                    <option value="CUT" data-i18n="goalCut">Похудеть</option>
+                                    <option value="MAINTAIN" data-i18n="goalMaintain">Держаться в норме</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label data-i18n="ruleKeywords">Ключевые слова (через запятую)</label>
+                            <input type="text" id="rule-keywords" data-i18n-ph="ruleKeywordsPh" placeholder="жим из-за головы, кето, голодание">
+                        </div>
+                        <div class="form-group">
+                            <label data-i18n="ruleInstruction">Текст обоснования / инструкции ИИ</label>
+                            <textarea id="rule-instruction" required data-i18n-ph="ruleInstructionPh" placeholder="По последней статье это вредно..."></textarea>
+                        </div>
+                        <div class="form-group" style="display:flex;align-items:center;gap:8px;">
+                            <input type="checkbox" id="rule-active" checked style="width:auto;">
+                            <label for="rule-active" style="margin:0;" data-i18n="ruleActive">Правило активно</label>
+                        </div>
+                        <div style="display:flex;gap:8px;">
+                            <button type="submit" class="btn btn-primary" data-i18n="btnSaveRule">Сохранить правило ИИ</button>
+                            <button type="button" class="btn btn-outline hidden" id="btn-rule-cancel" data-i18n="cancelEdit">Отмена</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title" style="margin-bottom:14px;" data-i18n="activeRulesList">Текущие правила ИИ</h3>
+                    <div id="adm-rules-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Tab 3: Banner (Native Ads) & Articles -->
+        <div id="admin-tab-content" class="hidden">
+            <div class="card" style="margin-bottom:22px;">
+                <h3 class="card-title" data-i18n="bannerCardTitle">Главный баннер / «Совет дня» (и нативная реклама)</h3>
+                <p class="card-subtitle" style="margin-bottom:14px;" data-i18n="bannerCardDesc">Отображается на главной странице</p>
+                <form id="form-admin-banner">
+                    <div class="form-group" style="display:flex;align-items:center;gap:8px;">
+                        <input type="checkbox" id="adm-banner-enabled" checked style="width:auto;">
+                        <label for="adm-banner-enabled" style="margin:0;" data-i18n="bannerEnabled">Показывать баннер на сайте</label>
+                    </div>
+                    <div class="quick-chips" style="margin-bottom:14px;">
+                        <button type="button" class="chip banner-lang-tab" data-blang="ru" style="background:#6B1D2F;color:#fff;">Русский (RU)</button>
+                        <button type="button" class="chip banner-lang-tab" data-blang="kk">Қазақша (ҚАЗ)</button>
+                        <button type="button" class="chip banner-lang-tab" data-blang="en">English (EN)</button>
+                    </div>
+                    <div id="adm-banner-fields-ru">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label data-i18n="bannerBadge">Метка (бейдж) — RU</label>
+                                <input type="text" id="adm-banner-badge">
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="bannerCtaLbl">Текст кнопки — RU</label>
+                                <input type="text" id="adm-banner-cta">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label data-i18n="bannerTitleLbl">Заголовок — RU</label>
+                            <input type="text" id="adm-banner-title" required>
+                        </div>
+                        <div class="form-group">
+                            <label data-i18n="bannerTextLbl">Текст объявления — RU</label>
+                            <textarea id="adm-banner-text" style="min-height:76px;"></textarea>
+                        </div>
+                    </div>
+                    <div id="adm-banner-fields-kk" class="hidden">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Белгіше (бейдж) — ҚАЗ</label>
+                                <input type="text" id="adm-banner-badge-kk">
+                            </div>
+                            <div class="form-group">
+                                <label>Батырма мәтіні — ҚАЗ</label>
+                                <input type="text" id="adm-banner-cta-kk">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Тақырып — ҚАЗ</label>
+                            <input type="text" id="adm-banner-title-kk">
+                        </div>
+                        <div class="form-group">
+                            <label>Мәтін — ҚАЗ</label>
+                            <textarea id="adm-banner-text-kk" style="min-height:76px;"></textarea>
+                        </div>
+                    </div>
+                    <div id="adm-banner-fields-en" class="hidden">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Badge Label — EN</label>
+                                <input type="text" id="adm-banner-badge-en">
+                            </div>
+                            <div class="form-group">
+                                <label>Button Label — EN</label>
+                                <input type="text" id="adm-banner-cta-en">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Headline — EN</label>
+                            <input type="text" id="adm-banner-title-en">
+                        </div>
+                        <div class="form-group">
+                            <label>Body Text — EN</label>
+                            <textarea id="adm-banner-text-en" style="min-height:76px;"></textarea>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary" data-i18n="btnSaveBanner">Опубликовать баннер</button>
+                </form>
+            </div>
+
+            <div class="grid-sidebar">
+                <div class="card">
+                    <h3 class="card-title" style="margin-bottom:14px;" data-i18n="articleFormTitle">Создать / редактировать статью</h3>
+                    <form id="form-admin-article">
+                        <input type="hidden" id="art-edit-id" value="0">
+                        <div class="form-group">
+                            <label data-i18n="articleCatLbl">Категория</label>
+                            <select id="art-category">
+                                <option value="TRAINING" data-i18n="catTraining">Тренировки</option>
+                                <option value="NUTRITION" data-i18n="catNutrition">Питание</option>
+                                <option value="RECOVERY" data-i18n="catRecovery">Восстановление</option>
+                                <option value="PROMO" data-i18n="catPromo">Выгода / Обзор</option>
+                            </select>
+                        </div>
+                        <div class="quick-chips" style="margin-bottom:12px;">
+                            <button type="button" class="chip art-lang-tab" data-alang="ru" style="background:#6B1D2F;color:#fff;">RU</button>
+                            <button type="button" class="chip art-lang-tab" data-alang="kk">ҚАЗ</button>
+                            <button type="button" class="chip art-lang-tab" data-alang="en">EN</button>
+                        </div>
+                        <div id="art-fields-ru">
+                            <div class="form-group">
+                                <label data-i18n="articleTitleLbl">Заголовок статьи (RU)</label>
+                                <input type="text" id="art-title" required>
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="articleSummaryLbl">Краткое описание (RU)</label>
+                                <input type="text" id="art-summary">
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="articleContentLbl">Полный текст статьи (RU)</label>
+                                <textarea id="art-content" required style="min-height:110px;"></textarea>
+                            </div>
+                        </div>
+                        <div id="art-fields-kk" class="hidden">
+                            <div class="form-group">
+                                <label>Мақала тақырыбы (ҚАЗ)</label>
+                                <input type="text" id="art-title-kk">
+                            </div>
+                            <div class="form-group">
+                                <label>Қысқаша сипаттама (ҚАЗ)</label>
+                                <input type="text" id="art-summary-kk">
+                            </div>
+                            <div class="form-group">
+                                <label>Толық мәтіні (ҚАЗ)</label>
+                                <textarea id="art-content-kk" style="min-height:110px;"></textarea>
+                            </div>
+                        </div>
+                        <div id="art-fields-en" class="hidden">
+                            <div class="form-group">
+                                <label>Article Title (EN)</label>
+                                <input type="text" id="art-title-en">
+                            </div>
+                            <div class="form-group">
+                                <label>Short Summary (EN)</label>
+                                <input type="text" id="art-summary-en">
+                            </div>
+                            <div class="form-group">
+                                <label>Full Content (EN)</label>
+                                <textarea id="art-content-en" style="min-height:110px;"></textarea>
+                            </div>
+                        </div>
+                        <div class="form-group" style="display:flex;align-items:center;gap:8px;">
+                            <input type="checkbox" id="art-published" checked style="width:auto;">
+                            <label for="art-published" style="margin:0;" data-i18n="articlePublished">Опубликовать на сайте</label>
+                        </div>
+                        <div style="display:flex;gap:8px;">
+                            <button type="submit" class="btn btn-primary" data-i18n="btnSaveArticle">Сохранить статью</button>
+                            <button type="button" class="btn btn-outline hidden" id="btn-art-cancel" data-i18n="cancelEdit">Отмена</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title" style="margin-bottom:14px;" data-i18n="articlesListAdmin">Все статьи на сайте</h3>
+                    <div id="adm-articles-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Tab 4: Users -->
+        <div id="admin-tab-users" class="hidden">
+            <div class="card">
+                <h3 class="card-title" style="margin-bottom:14px;" data-i18n="usersListTitle">Зарегистрированные пользователи</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th data-i18n="colUser">Пользователь</th>
+                                <th data-i18n="colRole">Роль</th>
+                                <th data-i18n="colGoal">Цель</th>
+                                <th data-i18n="colActivity">Активность</th>
+                                <th data-i18n="colCreated">Регистрация</th>
+                                <th data-i18n="colActions">Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adm-users-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<!-- Mobile Bottom Navigation Bar (iPhone / Smartphone App Feel) -->
+<nav class="mobile-bottom-nav hidden" id="mobile-nav" aria-label="Mobile Navigation">
+    <button class="mnav-btn active" data-view="dashboard">
+        <span class="mnav-ico">⌂</span>
+        <span class="mnav-lbl" data-i18n="navDashboard">Главная</span>
+    </button>
+    <button class="mnav-btn" data-view="workouts">
+        <span class="mnav-ico">🏋</span>
+        <span class="mnav-lbl" data-i18n="navWorkouts">Тренировки</span>
+    </button>
+    <button class="mnav-btn" data-view="nutrition">
+        <span class="mnav-ico">🥗</span>
+        <span class="mnav-lbl" data-i18n="navNutrition">Питание</span>
+    </button>
+    <button class="mnav-btn" data-view="progress">
+        <span class="mnav-ico">📈</span>
+        <span class="mnav-lbl" data-i18n="navProgress">Прогресс</span>
+    </button>
+    <button class="mnav-btn hidden" id="mnav-admin-btn" data-view="admin">
+        <span class="mnav-ico">⚙</span>
+        <span class="mnav-lbl" data-i18n="navAdminShort">Админ</span>
+    </button>
+</nav>
+
+<!-- Article reading modal -->
+<div id="article-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+        <div class="item-head">
+            <div>
+                <span class="tag" id="modal-art-cat">TRAINING</span>
+                <h2 id="modal-art-title" style="color:var(--bordo-dark);margin-top:8px;"></h2>
+            </div>
+            <button class="btn btn-outline btn-sm" id="modal-art-close" data-i18n="close">Закрыть</button>
+        </div>
+        <div id="modal-art-content" style="white-space:pre-line;font-size:15px;margin-top:14px;line-height:1.7;"></div>
+    </div>
+</div>
+
+<script src="/js/i18n.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>
